@@ -8,36 +8,42 @@
 
 ---
 
-Estudiante de Ciencias de la Computacion en la **Universidad Nacional de Ingenieria, Peru**.
-Me especializo en **ingenieria de software**, **arquitectura de sistemas distribuidos** y **DataOps**.
-Construyo proyectos que van mas alla del tutorial: sistemas con algoritmos reales, resiliencia
-ante fallos y observabilidad production-grade.
+Estudiante de Ciencias de la Computación en la **Universidad Nacional de Ingeniería, Perú**.
+Me enfoco en **ingeniería de software**, **sistemas distribuidos** y **DataOps**.
+Construyo proyectos que van más allá del tutorial: algoritmos reales, resiliencia ante fallos
+y observabilidad, con resultados medidos y limitaciones documentadas.
 
 ---
 
 ## Proyectos de portafolio
 
-### ChronosStream — Motor de Deduplicacion e Idempotencia en Tiempo Real
 
-> Middleware para detectar y filtrar duplicados en sistemas distribuidos basados en eventos
-> (Kafka / RabbitMQ) con overhead menor a 1ms y semantica exactly-once.
+## Proyectos de portafolio
 
-**Lo que resuelve:** En cualquier sistema distribuido la entrega garantizada implica duplicados.
-Implementar idempotencia de forma naive destruye la latencia. ChronosStream resuelve esto con
-una arquitectura de dos barreras: Bloom Filter probabilistico + Double-Check atomico en Redis.
+### Chronos-Stream — Motor de deduplicación e idempotencia en tiempo real
 
-**Ingenieria destacada:**
-- Bloom Filter escalable en Redis BitField — O(k), ~17MB para 10 millones de IDs
-- Lua scripts atomicos en Redis — correctitud bajo concurrencia sin locks distribuidos
-- Sliding Windows con FSM de 6 estados y limpieza asincrona con virtual threads
-- Circuit breaker (Resilience4j) + modo degradado + reconciliacion post-falla
-- 11 metricas Prometheus + dashboard Grafana + logging estructurado JSON
-- Chaos tests: tormenta de duplicados (P1), clock skew (P2), saturacion del filtro (P3),
-  caida de Redis (P4), competing producers (P5)
+> Sidecar que detecta y filtra mensajes duplicados entre el broker (Kafka / RabbitMQ) y la
+> lógica de negocio, con Bloom Filter y ventanas deslizantes sobre Redis.
+> **2 105 msg/s · p50 1.7 ms · p99 5.1 ms** (100 000 mensajes, 4 productores concurrentes).
 
-**Stack:** Java 21 · Spring Boot 3 · Redis 7 · Kafka · RabbitMQ · Docker · Prometheus · Grafana
+**Qué resuelve:** la entrega garantizada implica duplicados (reintentos, ACK perdidos,
+reinicios). Consultar una base de datos por cada mensaje hace crecer la latencia. Chronos-Stream
+combina un Bloom Filter y una ventana exacta en Redis, con Lua atómico, para decidirlo
+en milisegundos.
+
+**Ingeniería destacada:**
+- Bloom Filter con m y k óptimos sobre bitmap de Redis: O(k), 17.1 MiB para 10 millones de IDs
+- Scripts Lua atómicos: un solo ID pasa aunque compitan varios productores, sin locks distribuidos
+- Ventanas deslizantes con FSM de 6 estados y limpieza asíncrona con virtual threads
+- Circuit breaker (Resilience4j), modo degradado y reconciliación al recuperar Redis
+- 9 métricas Prometheus, dashboard de Grafana y logs JSON
+- 47 tests (unitarios, property-based, integración y caos) con 72 % de cobertura de instrucciones
+- Dos optimizaciones guiadas por mediciones: de 201 a 2 105 msg/s
+
+**Stack:** Java 21 · Spring Boot 3 · Redis 7 · Kafka · RabbitMQ · Resilience4j · Docker · Prometheus · Grafana · Testcontainers
 
 [![Repositorio](https://img.shields.io/badge/Ver%20repositorio-181717?style=flat&logo=github&logoColor=white)](https://github.com/JunalChowdhuryG/Chronos-Stream)
+[![Demo](https://img.shields.io/badge/Demo%20interactiva-0f766e?style=flat&logo=githubpages&logoColor=white)](https://junalchowdhuryg.github.io/Chronos-Stream/)
 
 ---
 
