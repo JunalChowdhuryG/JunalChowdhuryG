@@ -17,9 +17,6 @@ y observabilidad, con resultados medidos y limitaciones documentadas.
 
 ## Proyectos de portafolio
 
-
-## Proyectos de portafolio
-
 ### Chronos-Stream — Motor de deduplicación e idempotencia en tiempo real
 
 > Sidecar que detecta y filtra mensajes duplicados entre el broker (Kafka / RabbitMQ) y la
@@ -36,7 +33,7 @@ en milisegundos.
 - Scripts Lua atómicos: un solo ID pasa aunque compitan varios productores, sin locks distribuidos
 - Ventanas deslizantes con FSM de 6 estados y limpieza asíncrona con virtual threads
 - Circuit breaker (Resilience4j), modo degradado y reconciliación al recuperar Redis
-- 9 métricas Prometheus, dashboard de Grafana y logs JSON
+- 9 métricas Prometheus, dashboard de Grafana y logs JSON opcionales
 - 47 tests (unitarios, property-based, integración y caos) con 72 % de cobertura de instrucciones
 - Dos optimizaciones guiadas por mediciones: de 201 a 2 105 msg/s
 
@@ -44,6 +41,34 @@ en milisegundos.
 
 [![Repositorio](https://img.shields.io/badge/Ver%20repositorio-181717?style=flat&logo=github&logoColor=white)](https://github.com/JunalChowdhuryG/Chronos-Stream)
 [![Demo](https://img.shields.io/badge/Demo%20interactiva-0f766e?style=flat&logo=githubpages&logoColor=white)](https://junalchowdhuryg.github.io/Chronos-Stream/)
+
+---
+
+### StreamForge — Motor de pipelines de datos con linaje, calidad y reanudación
+
+> Ejecuta pipelines definidos en YAML como un DAG, evalúa reglas de calidad antes de escribir,
+> registra el linaje campo a campo y reanuda desde checkpoints sin repetir lo que ya terminó.
+> **1.1 M filas/s (CSV a CSV) · reanudación en 51 ms frente a 327 ms desde cero (−84 %)**
+> (medido con datos en memoria en Windows 11, Core i5-12500H).
+
+**Qué resuelve:** los pipelines degradan su calidad en silencio (un campo pasa del 2 % al 40 % de
+nulos sin que nadie lo note) y, cuando fallan en el último paso, la única opción suele ser
+repetirlo todo. StreamForge detiene el pipeline si la calidad cae bajo un umbral y reanuda
+solo lo necesario.
+
+**Ingeniería destacada:**
+- DAG con ordenamiento topológico de Kahn por niveles; los pasos independientes corren en paralelo con hilos virtuales
+- Máquinas de estados del pipeline y de los pasos con transiciones validadas
+- Reglas de calidad (NOT_NULL, RANGE, UNIQUE, REGEX, FRESHNESS) que pueden abortar el paso antes de escribir, con reporte HTML; detección exacta de las anomalías inyectadas (1 000 de 1 000 y 2 000 de 2 000)
+- Linaje a nivel de campo, con consulta de impacto y de origen por API REST
+- Checkpoints por paso: la reanudación solo salta lo que ningún paso pendiente necesita (14 de 16 pasos saltados)
+- Conectores CSV, JSON, PostgreSQL (UPSERT, parámetros enlazados) y Kafka
+- 103 tests (unitarios, property-based, integración y 6 de caos) en CI, 11 métricas Prometheus y dashboard de Grafana
+
+**Stack:** Java 21 · Spring Boot 3 · PostgreSQL 16 · Flyway · Kafka · Docker · Prometheus · Grafana · Testcontainers · jqwik
+
+[![Repositorio](https://img.shields.io/badge/Ver%20repositorio-181717?style=flat&logo=github&logoColor=white)](https://github.com/JunalChowdhuryG/Stream-Forge)
+[![Demo](https://img.shields.io/badge/Demo%20interactiva-0f766e?style=flat&logo=githubpages&logoColor=white)](https://junalchowdhuryg.github.io/Stream-Forge/)
 
 ---
 
