@@ -71,27 +71,32 @@ solo lo necesario.
 [![Demo](https://img.shields.io/badge/Demo%20interactiva-0f766e?style=flat&logo=githubpages&logoColor=white)](https://junalchowdhuryg.github.io/Stream-Forge/)
 
 ---
+### VentasDW — Data Warehouse de ventas con ETL incremental, SCD2 y API OLAP
 
-### DBMigrator — Motor de Migracion SQL Server → PostgreSQL
+> Plataforma de datos de extremo a extremo: ETL incremental e idempotente hacia un esquema estrella
+> en PostgreSQL, historia de cambios (SCD tipo 2), calidad de datos verificable y una API OLAP
+> (drill-down, pivot, page) con caché, dashboards y alertas.
+> **Unas 290 mil líneas cargadas en ~36 s · consultas OLAP con p95 < 500 ms sobre 273 mil hechos ·
+> 100 % de los errores inyectados detectados** (datos sintéticos de 2 años, en Docker).
 
-> Motor de migracion de base de datos con descubrimiento automatico de esquema,
-> grafo de dependencias y maquina de estados con checkpointing.
+**Qué resuelve:** cuando cambia un dato maestro (un producto pasa de categoría) los reportes
+históricos suelen reescribirse, y la calidad de los datos casi nunca se prueba. VentasDW conserva
+la historia con SCD tipo 2, carga solo lo que cambió y demuestra su calidad comparando los errores
+sembrados a propósito contra los que el ETL detecta.
 
-**Lo que resuelve:** Migrar bases de datos relacionales complejas sin downtime, manejando
-dependencias circulares, datos huerfanos, incompatibilidades de tipos y triggers no portables.
+**Ingeniería destacada:**
+- Esquema estrella con claves sustitutas, particionado por año y agregados materializados; la API solo los usa cuando el resultado es idéntico al de la tabla de hechos (comprobado con pruebas)
+- ETL en SQL por conjuntos y en una sola transacción: carga inicial, incremental (watermark con solape) y total; repetirlo no cambia nada
+- SCD tipo 2 con restricción de exclusión en PostgreSQL que impide versiones solapadas; cada venta enlaza la versión vigente en su fecha
+- 14 reglas de calidad (rechazar, corregir, advertir) validadas con errores inyectados: lo inyectado coincide con lo detectado en todas
+- API OLAP con SQL generado desde una lista blanca del cubo (valores como parámetros) y caché en Redis que se invalida sola con cada carga del ETL
+- Observabilidad como código: 4 dashboards de Grafana y 6 alertas de Prometheus probadas con promtool
+- Una optimización guiada por mediciones: el conteo de pedidos distintos bajó de ~900 a ~165 ms
+- 62 pruebas con Testcontainers, CI en GitHub Actions, respaldo y restauración del DWH y 9 decisiones de arquitectura documentadas (ADR)
 
-**Ingenieria destacada:**
-- Discovery automatico del esquema con query de introspección SQL Server
-- Algoritmo de Kahn para ordenamiento topologico del grafo de dependencias
-- Deteccion y resolucion de ciclos en el grafo
-- FSM con checkpointing — reanuda la migracion desde el punto de falla
-- Verificacion de integridad post-migracion con checksums configurables
-- 6 problemas plantados intencionalmente (ciclos, datos huerfanos, tipos incompatibles)
-- Testing con Testcontainers: unit, integration y chaos tests
+**Stack:** Java 21 · Spring Boot 4 · PostgreSQL 16 · Redis · Flyway · Docker · Prometheus · Grafana · Testcontainers
 
-**Stack:** Java · Spring Boot · SQL Server · PostgreSQL · Docker · Testcontainers
-
-[![Repositorio](https://img.shields.io/badge/Ver%20repositorio-181717?style=flat&logo=github&logoColor=white)](https://github.com/JunalChowdhuryG/dbmigrator)
+[![Repositorio](https://img.shields.io/badge/Ver%20repositorio-181717?style=flat&logo=github&logoColor=white)](https://github.com/JunalChowdhuryG/ventas-data-warehouse)
 
 ---
 
